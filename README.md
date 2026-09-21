@@ -1,824 +1,530 @@
-# VEYRA — Verified Energy Response Architecture
+::: {align="center"}
+# ⚡ VEYRA
 
-<p align="center">
-  <b>Turning industrial flexibility into a more reliable grid response.</b>
+### Verified Energy Response Architecture
+
+**Multimodal AI for Reliable Industrial Demand Flexibility**
+
+```{=html}
+<p>
+```
+`<img src="https://img.shields.io/badge/Challenge-Grid%20Reliability-0B6E4F?style=for-the-badge" alt="Challenge">`{=html}
+`<img src="https://img.shields.io/badge/AI-Multimodal-5B8FF9?style=for-the-badge" alt="AI">`{=html}
+`<img src="https://img.shields.io/badge/Deployment-Software--Only-7C4DFF?style=for-the-badge" alt="Software Only">`{=html}
+```{=html}
 </p>
-
-<p align="center">
-  Software prototype for real-time industrial demand-response management
+```
+```{=html}
+<p>
+```
+`<img src="https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">`{=html}
+`<img src="https://img.shields.io/badge/PyTorch-ML%2FDeep%20Learning-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch">`{=html}
+`<img src="https://img.shields.io/badge/FastAPI-Backend-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">`{=html}
+`<img src="https://img.shields.io/badge/React-Frontend-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React">`{=html}
+`<img src="https://img.shields.io/badge/TypeScript-Frontend-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">`{=html}
+`<img src="https://img.shields.io/badge/OpenCV-Vision-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV">`{=html}
+`<img src="https://img.shields.io/badge/OR--Tools-Optimization-4285F4?style=flat-square&logo=google&logoColor=white" alt="OR-Tools">`{=html}
+`<img src="https://img.shields.io/badge/Whisper-Speech%20AI-412991?style=flat-square" alt="Whisper">`{=html}
+```{=html}
 </p>
+```
+**Yuva Yodha Energy Tech Hackathon 2026 • Challenge 03 --- Grid
+Reliability & Renewable Intermittency**
 
-<p align="center">
+**Solo Project • Vanshika Devi**
+:::
 
-![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python\&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-ML%20Models-ee4c2c?logo=pytorch\&logoColor=white)
-![Scikit Learn](https://img.shields.io/badge/scikit--learn-Machine%20Learning-f7931e?logo=scikit-learn\&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi\&logoColor=white)
-![React](https://img.shields.io/badge/React-Dashboard-61dafb?logo=react\&logoColor=black)
-![OR--Tools](https://img.shields.io/badge/OR--Tools-Optimization-4285F4?logo=google\&logoColor=white)
-![WebSockets](https://img.shields.io/badge/WebSockets-Realtime-black)
-![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Explainability-FFD21E?logo=huggingface\&logoColor=black)
+------------------------------------------------------------------------
 
-</p>
+## 🚩 Problem
 
----
+Industrial demand response can help the grid handle changing electricity
+demand and renewable intermittency. The difficult part is that **a
+factory's flexibility is not fixed**.
 
-## Overview
+A factory may commit to providing a certain amount of flexible demand,
+but its actual ability to respond can change when:
 
-Renewable generation from solar and wind can change rapidly, creating situations where grid operators need additional flexibility within a short time window.
+-   Production batches start or finish
+-   Machines move between running, idle, or maintenance states
+-   Urgent orders change production priorities
+-   Previously interruptible loads become operationally important
+-   Current energy consumption deviates from the expected pattern
 
-Industrial facilities can provide this flexibility by temporarily reducing or shifting selected loads. However, the amount of flexibility a factory can deliver is **not constant**.
+This creates a reliability gap:
 
-A factory that can safely provide 100 kW at 17:40 may only be able to provide 35 kW at 18:00 because of:
+> **A commitment made earlier may not represent what the factory can
+> safely deliver now.**
 
-* Urgent production orders
-* Machine-state changes
-* Deadline proximity
-* Non-flexible process states
-* Recovery requirements
-* Previous delivery reliability
+The grid therefore needs more than a static flexibility number. It needs
+an estimate that is **continuously updated, confidence-aware,
+explainable, and verifiable after the event**.
 
-This creates an operational reliability problem for demand response:
+------------------------------------------------------------------------
 
-> **A capacity commitment is only useful if the committed response can actually be delivered when the grid needs it.**
+## 💡 What is VEYRA?
 
-**VEYRA (Verified Energy Response Architecture)** is a software architecture designed to address this reliability gap.
+**VEYRA (Verified Energy Response Architecture)** is a software-only AI
+system that continuously estimates **how much industrial demand response
+can realistically be relied upon**.
 
-Instead of treating every available kilowatt as equally reliable, VEYRA continuously evaluates whether industrial flexibility is **deliverable, safe to commit, replaceable when conditions change, and verifiable after activation.**
+Instead of treating flexibility as a fixed number, VEYRA combines:
 
----
+**Energy + Operations + Perception**
 
-## Problem
+to build a current factory state and estimate its safe flexibility.
 
-Traditional demand-response approaches can focus primarily on available capacity.
+The system then monitors commitments, adapts when conditions change,
+verifies what actually happened, and explains the reasoning using the
+evidence available to the system.
 
-VEYRA focuses on a different question:
+### Core idea
 
-### "Can this factory still deliver the response it committed to?"
-
-Consider a grid event requiring a **500 kW reduction for 20 minutes**.
-
-At 17:40:
-
-```text
-Factory C
-Committed response: 100 kW
+``` text
+             FACTORY EVIDENCE
+                    │
+       ┌────────────┼────────────┐
+       │            │            │
+    Energy      Operations    Perception
+   telemetry     schedules     video/audio
+       │            │            │
+       └────────────┼────────────┘
+                    ↓
+          MULTIMODAL FACTORY STATE
+                    ↓
+           FLEXIBILITY FORECAST
+                    ↓
+          COMMITMENT GUARDIAN
+                    ↓
+        ADAPTIVE RESPONSE ALLOCATOR
+                    ↓
+              GRID RESPONSE
+                    ↓
+        COUNTERFACTUAL VERIFICATION
+                    ↓
+             EVIDENCE COPILOT
 ```
 
-At 17:48:
+------------------------------------------------------------------------
 
-```text
-Urgent production order arrives
-        ↓
-Machine/process state changes
-        ↓
-Available flexibility falls
+## 🎯 Key Objectives
+
+1.  **Understand the factory's current operational state**
+2.  **Estimate safe demand flexibility instead of theoretical capacity**
+3.  **Expose uncertainty and confidence**
+4.  **Detect when a commitment becomes risky**
+5.  **Find alternative response capacity when required**
+6.  **Verify the response after a grid event**
+7.  **Explain decisions using the evidence behind them**
+
+------------------------------------------------------------------------
+
+## 🧩 Core Features
+
+### 1. Multimodal Factory State
+
+**Question:** *What is happening in the factory right now?*
+
+VEYRA combines:
+
+-   Energy telemetry
+-   Production schedules
+-   Machine/line state
+-   Short process videos
+-   Operator updates
+
+**Output:**
+
+``` text
+Current Factory State
+├── Current load
+├── Production state
+├── Machine/line activity
+├── Constraints
+└── Confidence
 ```
 
-At 18:00:
+------------------------------------------------------------------------
 
-```text
-Committed: 100 kW
-Available: 35 kW
+### 2. Flexibility Forecast
 
-Response gap: 65 kW
+**Question:** *How much demand can safely be shifted?*
+
+The forecasting layer estimates a safe response window rather than
+assuming that every theoretically flexible load can actually be
+interrupted.
+
+Example prototype output:
+
+``` text
+Safe flexibility: 54 kW
+Confidence:        91%
 ```
 
-If the shortfall is discovered only when the grid event begins, the operator may already be unable to recover the missing response.
+The confidence value is surfaced alongside the estimate so uncertainty
+is visible to the operator.
 
-VEYRA attempts to identify and repair that risk **before activation**.
+------------------------------------------------------------------------
 
----
+### 3. Commitment Guardian
 
-# Solution
+**Question:** *Can the factory still deliver what it promised?*
 
-VEYRA creates a continuous reliability workflow around industrial flexibility:
+The Guardian continuously compares:
 
-```text
-Industrial Data
-      │
-      ▼
-Factory State Modeling
-      │
-      ▼
-Flexibility Forecast
-      │
-      ▼
-Risk Assessment
-      │
-      ▼
-Commitment Guardian
-      │
-      ├── Commitment still feasible
-      │
-      └── Commitment at risk
-                │
-                ▼
-       Production-Aware
-          Orchestration
-                │
-                ▼
-        Replacement Response
-                │
-                ▼
-          Grid Event
-                │
-                ▼
-     Counterfactual Verification
-                │
-                ▼
-       Verified Event Outcome
-                │
-                ▼
-       Reliability Update
-```
-
-The system therefore covers the lifecycle:
-
-**Assess → Commit → Monitor → Repair → Respond → Verify → Learn**
-
----
-
-# Core Features
-
-## 1. Reliability Passport
-
-Each participating factory receives a decision-oriented flexibility profile.
-
-The passport represents more than a single capacity number.
-
-Example:
-
-```text
-Factory B
-
-Safe Flexibility       100 kW
-Response Time          4 min
-Safe Duration          30 min
-Failure Risk           2.0%
-Verified Delivery      97.4%
-```
-
-The passport combines:
-
-* Meter/load history
-* Production schedule
-* Production quantity
-* Machine/process state
-* Orders and deadlines
-* Recovery requirements
-* Historical response performance
-
-### Output
-
-VEYRA estimates:
-
-* Safe operating range
-* Current flexibility
-* Confidence
-* Delivery reliability
-* Conditions that may make the commitment unsafe
-
----
-
-## 2. Flexibility Forecast & Risk
-
-VEYRA estimates **deliverable flexibility**, rather than simply theoretical capacity.
-
-The forecasting layer considers current factory conditions and historical delivery behavior.
-
-Example:
-
-```text
-Factory A
-
-Predicted flexibility:       128 kW
-95% prediction range:     114–139 kW
-Estimated failure risk:       3.2%
-```
-
-Potential risk signals include:
-
-* Production surges
-* Deadline proximity
-* Machine state
-* Process constraints
-* Recovery penalties
-* Historical reliability
-
-This produces a more decision-oriented representation of flexibility.
-
----
-
-## 3. Commitment Guardian
-
-The **Commitment Guardian** continuously monitors accepted commitments.
-
-Example:
-
-```text
-17:40
-Commitment accepted
-Factory C → 100 kW
-
-        ↓
-
-17:48
-Factory state changes
-
-        ↓
-
-17:49
-Available flexibility → 35 kW
-
-        ↓
-
-65 kW commitment gap detected
-
-        ↓
-
-Replacement search triggered
-```
-
-Instead of waiting for the grid event to expose the failure, VEYRA triggers a **pre-event re-optimization**.
-
-This is one of the central components of VEYRA.
-
----
-
-## 4. Production-Aware Orchestration
-
-When a commitment becomes unsafe, VEYRA searches for replacement capacity.
-
-The optimization considers both grid requirements and industrial constraints.
-
-### Objective
-
-**Maximize**
-
-* Reliable grid response
-
-**Minimize**
-
-* Production penalty
-* Deadline impact
-* Recovery cost
-* Commitment failure risk
-
-Example:
-
-```text
-Grid request = 300 kW
-
-Factory A → 150 kW | 18% risk | Not selected
-Factory B → 100 kW |  2% risk | Selected
-Factory C →  80 kW |  0% risk | Selected
-Factory D → 120 kW |  5% risk | Selected
-
-Selected response:
-
-100 + 80 + 120 = 300 kW
-```
-
-The optimization layer uses **OR-Tools** to solve the response-selection problem under explicit constraints.
-
----
-
-## 5. Counterfactual Verification
-
-After a demand-response event, VEYRA estimates what energy consumption would have been **without the intervention**.
-
-```text
-                    ┌────────────────────┐
-                    │ Counterfactual     │
-                    │ baseline           │
-                    │                    │
-                    │ 1,000 kWh          │
-                    └─────────┬──────────┘
-                              │
-                              │ compare
-                              ▼
-                    ┌────────────────────┐
-                    │ Observed event     │
-                    │ consumption        │
-                    │                    │
-                    │ 810 kWh            │
-                    └────────────────────┘
-
-Verified reduction = 1,000 − 810
-                   = 190 kWh
-```
-
-This helps distinguish an actual demand-response action from a normal reduction caused by lower production.
-
-The result can then be used to update future reliability estimates.
-
----
-
-# Why VEYRA?
-
-The core idea is not simply:
-
-> "Predict factory energy consumption."
-
-Instead, VEYRA addresses the complete reliability lifecycle of an industrial flexibility commitment.
-
-| Capability                                 | Capacity-only approach | VEYRA |
-| ------------------------------------------ | ---------------------: | ----: |
-| Estimate available capacity                |                      ✓ |     ✓ |
-| Consider production state                  |                Limited |     ✓ |
-| Estimate commitment risk                   |                Limited |     ✓ |
-| Monitor after commitment                   |                Limited |     ✓ |
-| Detect pre-event degradation               |                      — |     ✓ |
-| Automatically search for replacement       |                Limited |     ✓ |
-| Consider production/recovery penalties     |                Limited |     ✓ |
-| Verify response against counterfactual     |                Limited |     ✓ |
-| Feed verified performance into reliability |                      — |     ✓ |
-
----
-
-# Technical Architecture
-
-VEYRA is designed as a software-first prototype and can operate using simulated industrial data.
-
-```text
-┌───────────────────────────────────────────────┐
-│                DATA LAYER                     │
-│                                               │
-│  Synthetic factories                         │
-│  Power consumption                            │
-│  Production data                              │
-│  Machine/process states                       │
-└──────────────────────┬────────────────────────┘
-                       │
-                       ▼
-┌───────────────────────────────────────────────┐
-│             REAL-TIME STATE LAYER              │
-│                                               │
-│  FastAPI                                      │
-│  WebSockets                                   │
-│  Current commitments                          │
-│  Grid events                                  │
-└──────────────────────┬────────────────────────┘
-                       │
-             ┌─────────┴─────────┐
-             ▼                   ▼
-┌────────────────────┐  ┌───────────────────────┐
-│   ML / RISK        │  │    OPTIMIZATION       │
-│                    │  │                       │
-│ scikit-learn       │  │ OR-Tools              │
-│ PyTorch            │  │                       │
-│                    │  │ Production constraints│
-│ Forecasting        │  │ Response selection    │
-│ Risk estimation    │  │ Replacement planning  │
-└─────────┬──────────┘  └───────────┬───────────┘
-          │                         │
-          └────────────┬────────────┘
-                       ▼
-             ┌──────────────────┐
-             │    VERIFICATION  │
-             │                  │
-             │ Baseline         │
-             │ Actual load      │
-             │ Event score      │
-             └────────┬─────────┘
-                      │
-                      ▼
-             ┌──────────────────┐
-             │  REACT DASHBOARD │
-             │                  │
-             │ Factory state    │
-             │ Risk             │
-             │ Rebalancing      │
-             │ Verification     │
-             └──────────────────┘
-```
-
-An optional **Hugging Face inference API** can convert system decisions into plain-language explanations. It is used as an explanation layer rather than as the core control mechanism.
-
----
-
-# Technology Stack
-
-| Layer                   | Technology                      | Purpose                              |
-| ----------------------- | ------------------------------- | ------------------------------------ |
-| Programming             | **Python**                      | Core system and ML development       |
-| Machine Learning        | **scikit-learn**                | Forecasting and risk models          |
-| Deep Learning           | **PyTorch**                     | Advanced modeling experiments        |
-| Optimization            | **OR-Tools**                    | Production-aware response selection  |
-| Backend                 | **FastAPI**                     | API and application backend          |
-| Real-time communication | **WebSockets**                  | Live state and event updates         |
-| Frontend                | **React**                       | Operational dashboard                |
-| AI explanation          | **Hugging Face Inference API**  | Plain-language decision explanations |
-| Data                    | **Synthetic industrial data**   | Prototype simulation                 |
-| Architecture            | **Local-first / software-only** | Reproducible prototype               |
-
----
-
-# Example End-to-End Scenario
-
-### Grid event
-
-The grid requests:
-
-```text
-500 kW reduction
-20-minute response window
-```
-
-### Initial commitment
-
-```text
-Factory C → 100 kW
-Factory B → 150 kW
-Factory D → 250 kW
-```
-
-### Operating condition changes
-
-Factory C receives an urgent production order.
-
-```text
-Factory C
-
-100 kW committed
-        ↓
-35 kW available
-```
-
-VEYRA detects:
-
-```text
-65 kW response gap
-```
-
-### Guardian action
-
-The Commitment Guardian triggers replacement search before activation.
-
-### Orchestrator
-
-The optimizer evaluates:
-
-* Available capacity
-* Risk
-* Production impact
-* Deadline impact
-* Recovery cost
-
-and selects replacement capacity.
-
-### Event
-
-The grid receives the required response.
-
-### Verification
-
-VEYRA compares:
-
-```text
-Counterfactual baseline
+``` text
+Committed capacity
         vs.
-Actual event consumption
+Current safe capacity
 ```
 
-and calculates the verified response.
+Example:
 
-### Learning
+``` text
+Original commitment: 80 kW
+Current safe capacity: 42 kW
 
-The verified outcome updates the factory's future reliability profile.
-
----
-
-# Implementation Roadmap
-
-## Phase 1 — Data & Simulation
-
-* Generate synthetic industrial factories
-* Simulate power consumption
-* Model production schedules
-* Generate machine-state changes
-* Simulate grid events
-
-## Phase 2 — Reliability Models
-
-* Train flexibility forecasting models
-* Estimate commitment risk
-* Calibrate confidence estimates
-* Build factory reliability profiles
-
-## Phase 3 — Guardian & Optimization
-
-* Implement continuous commitment checks
-* Detect degrading commitments
-* Generate response gaps
-* Optimize replacement capacity using OR-Tools
-
-## Phase 4 — Verification & Benchmarking
-
-* Implement counterfactual baselines
-* Compare predicted and observed response
-* Measure verified delivery
-* Benchmark against capacity-only strategies
-
-## Phase 5 — Pilot Integration
-
-Future validation can use:
-
-* Smart-meter data
-* Production data
-* Real machine/process constraints
-* Industrial operating schedules
-
----
-
-# Evaluation Metrics
-
-The prototype can be evaluated using measurable operational metrics:
-
-### Grid response
-
-* Requested response vs. delivered response
-* Remaining grid gap
-* Response activation time
-
-### Reliability
-
-* Commitment failure rate
-* Risk prediction accuracy
-* Verified delivery percentage
-
-### Industrial impact
-
-* Production penalty
-* Deadline violations
-* Recovery cost
-
-### Verification
-
-* Baseline prediction error
-* Verified energy reduction
-* False attribution rate
-
-### Optimization
-
-* Grid response achieved
-* Number of replacement actions
-* Production cost of response
-
----
-
-# Innovation
-
-VEYRA's differentiation comes from combining multiple stages of industrial flexibility management into one reliability workflow.
-
-### 1. Reliability Passport
-
-Represents the **conditions under which capacity can be trusted**, rather than storing capacity as a static number.
-
-### 2. Commitment Guardian
-
-Risk is recalculated **after a commitment has been accepted**, allowing the system to identify degradation before the grid event.
-
-### 3. Production-aware replacement
-
-Replacement capacity is selected using operational constraints and costs instead of simply choosing the largest available load.
-
-### 4. Counterfactual verification
-
-The system evaluates whether the measured reduction was actually attributable to the grid intervention.
-
-### 5. Reliability feedback loop
-
-Verified event outcomes can influence future flexibility and reliability estimates.
-
----
-
-# Expected Impact
-
-VEYRA is intended to make industrial demand response more dependable as a grid resource.
-
-Potential operational benefits include:
-
-* Higher verified grid delivery
-* Fewer last-minute response shortfalls
-* Better visibility into industrial flexibility
-* Lower production-risk exposure
-* More traceable demand-response performance
-* Greater confidence when using industrial loads for renewable balancing
-
-### Primary success criterion
-
-> **Deliver the requested grid response while keeping production constraints satisfied.**
-
----
-
-# Current Prototype Scope
-
-The prototype is designed to demonstrate the complete software workflow using simulated industrial data.
-
-Current scope includes:
-
-* Factory state simulation
-* Flexibility estimation
-* Risk assessment
-* Commitment monitoring
-* Replacement optimization
-* Counterfactual verification
-* Real-time dashboard
-* Decision explanations
-
-The prototype does **not** require physical industrial hardware.
-
----
-
-# Project Structure
-
-```text
-VEYRA/
-│
-├── backend/
-│   ├── api/
-│   ├── models/
-│   ├── services/
-│   ├── optimization/
-│   ├── verification/
-│   └── main.py
-│
-├── frontend/
-│   ├── src/
-│   ├── components/
-│   ├── pages/
-│   └── ...
-│
-├── data/
-│   ├── synthetic/
-│   └── samples/
-│
-├── ml/
-│   ├── forecasting/
-│   ├── risk/
-│   └── evaluation/
-│
-├── optimization/
-│   └── response_optimizer.py
-│
-├── verification/
-│   └── counterfactual.py
-│
-├── docs/
-│
-├── requirements.txt
-├── README.md
-└── LICENSE
+Shortfall: 38 kW
+Status: AT RISK
+Reason: High-priority production batch
 ```
 
-> The exact repository structure may differ as implementation evolves.
+This allows the system to identify a deteriorating commitment before the
+grid event exposes the gap.
 
----
+------------------------------------------------------------------------
 
-# Getting Started
+### 4. Adaptive Response Allocator
 
-## Prerequisites
+**Question:** *If one factory falls short, how can the response be
+covered?*
 
-* Python 3.x
-* Node.js
-* npm
+VEYRA models alternative participating factories and considers:
 
-## Backend
+-   Available flexibility
+-   Confidence
+-   Production impact
+-   Response requirements
+-   Operational constraints
 
-```bash
-cd backend
+The prototype uses **OR-Tools** for constrained allocation.
 
-python -m venv venv
+The objective is not simply to choose the factory with the largest
+available load. The system looks for a feasible combination that covers
+the modeled gap while respecting constraints.
+
+------------------------------------------------------------------------
+
+### 5. Counterfactual Verification
+
+**Question:** *Did the promised response actually happen?*
+
+After a response event, VEYRA estimates what consumption would likely
+have been **without the intervention**.
+
+``` text
+Estimated counterfactual baseline
+              ↓
+          Observed load
+              ↓
+      Modeled response
 ```
 
-### Windows
+Illustrative prototype scenario:
 
-```bash
-venv\Scripts\activate
+``` text
+Baseline:        920 kW
+Observed:        845 kW
+Verified:         75 kW
 ```
 
-### Linux/macOS
+These values are **illustrative prototype values**, not measured
+industrial results.
 
-```bash
-source venv/bin/activate
+The purpose is to reduce the risk of confusing normal production-related
+load changes with actual demand response.
+
+------------------------------------------------------------------------
+
+### 6. Evidence Copilot
+
+**Question:** *Why did VEYRA make this assessment?*
+
+The GenAI layer converts structured system evidence into a
+human-readable explanation.
+
+Example:
+
+> Factory A's flexibility decreased because a high-priority production
+> batch started at 14:00. Visual analysis detected Line 2 operating,
+> while energy consumption increased above its expected idle level.
+> These signals reduced the safe flexibility estimate.
+
+### Important design principle
+
+**The LLM explains the system; it does not control the grid.**
+
+Its responses are grounded in:
+
+-   Energy telemetry
+-   Production schedules
+-   Visual events
+-   Flexibility forecasts
+-   Confidence scores
+
+------------------------------------------------------------------------
+
+## 🔄 End-to-End Workflow
+
+VEYRA follows one continuous workflow:
+
+``` text
+PERCEIVE
+   ↓
+Understand current factory state
+
+PREDICT
+   ↓
+Estimate safe flexibility + uncertainty
+
+PROTECT
+   ↓
+Watch whether commitments remain credible
+
+REPLACE
+   ↓
+Allocate alternative flexibility when needed
+
+VERIFY
+   ↓
+Estimate actual response using a counterfactual baseline
+
+EXPLAIN
+   ↓
+Provide an evidence-grounded explanation
 ```
 
-Install dependencies:
+------------------------------------------------------------------------
 
-```bash
-pip install -r requirements.txt
+## 🏭 Example Scenario
+
+Consider a grid event requiring **150 kW** of demand response.
+
+### Before the event
+
+VEYRA initially estimates:
+
+``` text
+Total available flexibility
+≈ 175 kW
 ```
 
-Run the API:
+### New operational evidence
 
-```bash
-uvicorn main:app --reload
-```
+Factory A starts an urgent production batch.
 
----
+Its safe flexibility falls:
 
-## Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-The React dashboard will then connect to the backend and display factory state, commitment risk, orchestration decisions, and verification results.
-
----
-
-# Demonstration Flow
-
-The recommended prototype demonstration is:
-
-```text
-1. Create grid event
+``` text
+80 kW committed
         ↓
-2. Commit factory flexibility
+42 kW currently safe
         ↓
-3. Change factory operating state
-        ↓
-4. Commitment Guardian detects degradation
-        ↓
-5. Response gap is calculated
-        ↓
-6. OR-Tools selects replacement capacity
-        ↓
-7. Grid response is maintained
-        ↓
-8. Counterfactual verification calculates delivered response
+38 kW shortfall
 ```
 
-The key demonstration is not simply the dashboard.
+### Adaptive response
 
-It is the **automated response-repair sequence**.
+The Commitment Guardian flags Factory A as **at risk**.
 
----
+The allocator searches other participating factories for a feasible
+replacement while considering production impact and confidence.
 
-# Challenge Alignment
+### During/after the event
 
-**Yuva Yodha Energy Tech Hackathon 2026**
+VEYRA estimates the counterfactual baseline and compares it with
+observed demand.
 
-### Selected Challenge
+Finally, the Evidence Copilot explains why the original commitment
+changed and how the response was reassessed.
 
-**Grid Reliability & Renewable Intermittency**
+------------------------------------------------------------------------
 
-VEYRA addresses the challenge by providing a software control and verification layer for industrial demand-side flexibility.
+## 🧠 Technical Architecture
 
-The system focuses on making industrial flexibility more dependable during periods when renewable generation changes rapidly or grid conditions tighten.
+``` text
+┌───────────────────────────────────────────────┐
+│                  INPUT LAYER                  │
+│ Telemetry │ Schedules │ Video │ Audio        │
+└───────────────────────┬───────────────────────┘
+                        ↓
+┌───────────────────────────────────────────────┐
+│              PERCEPTION LAYER                 │
+│ Vision │ Whisper │ Structured Multimodal     │
+│ Fusion                                         │
+└───────────────────────┬───────────────────────┘
+                        ↓
+┌───────────────────────────────────────────────┐
+│             INTELLIGENCE LAYER                │
+│ Factory State │ Forecast │ Confidence         │
+└───────────────────────┬───────────────────────┘
+                        ↓
+┌───────────────────────────────────────────────┐
+│               DECISION LAYER                  │
+│ Commitment Guardian │ OR-Tools Allocation     │
+└───────────────────────┬───────────────────────┘
+                        ↓
+┌───────────────────────────────────────────────┐
+│             VERIFICATION LAYER                │
+│ Counterfactual Baseline │ Response Estimate   │
+└───────────────────────┬───────────────────────┘
+                        ↓
+┌───────────────────────────────────────────────┐
+│              EXPLANATION LAYER                │
+│ Evidence-grounded GenAI Copilot               │
+└───────────────────────────────────────────────┘
+```
 
----
+------------------------------------------------------------------------
 
-# Team
+## 🛠️ Technology Stack
 
-### Vanshika Devi
+  Layer              Technologies
+  ------------------ ---------------------------------------------------------------
+  Frontend           React, TypeScript, Tailwind CSS, Charts
+  Backend            FastAPI, WebSockets
+  Database           PostgreSQL
+  Machine Learning   PyTorch, scikit-learn, XGBoost / LightGBM
+  Computer Vision    OpenCV, Vision Models
+  Speech             Whisper
+  Optimization       OR-Tools
+  GenAI              Evidence-grounded LLM/VLM layer
+  Data               Synthetic industrial telemetry, schedules, sample video/audio
 
-**Team Lead • Solo**
+------------------------------------------------------------------------
 
-Computer Science & Information Technology
+## 📊 Prototype Data
 
-Responsibilities:
+The MVP is intentionally **software-only**.
 
-* System architecture
-* ML & risk modeling
-* Optimization
-* Backend development
-* React dashboard
-* Prototype integration
+The demonstration can use:
 
----
+-   Synthetic factory power telemetry
+-   Production schedules
+-   Machine-state data
+-   Simulated grid-response events
+-   Sample factory/process video
+-   Sample operator audio
+-   Scenario-generation logic
 
-# Future Work
+### Why simulation?
 
-Potential extensions include:
+The objective of the hackathon prototype is to demonstrate the
+**AI/decision workflow** without requiring custom industrial hardware or
+access to proprietary factory systems.
 
-* Real industrial smart-meter integration
-* More advanced time-series forecasting
-* Probabilistic flexibility estimation
-* Real-time industrial data connectors
-* Federated/privacy-preserving learning
-* Integration with DER/grid management systems
-* Historical event replay and benchmarking
-* Automated model recalibration
-* Production-grade monitoring and observability
+Real deployment would require validated industrial datasets, plant
+integration, security controls, and domain testing.
 
----
+------------------------------------------------------------------------
 
-# License
+## 🔐 Responsible AI Design
 
-This project is developed as a prototype for the **Yuva Yodha Energy Tech Hackathon 2026**.
+VEYRA is designed around a clear separation between **prediction,
+optimization, and explanation**.
 
-See `LICENSE` for usage terms.
+-   ML models estimate factory state and flexibility.
+-   Optimization handles constrained response allocation.
+-   Verification evaluates the event afterward.
+-   GenAI explains structured evidence.
+-   The LLM is **not** given free-form authority to control the grid.
 
----
+This separation makes the prototype easier to inspect, test, and extend.
 
-<p align="center">
-  <b>VEYRA</b><br>
-  Verified Energy Response Architecture
-  <br><br>
-  <i>Industrial flexibility should be measured not only by what is available, but by what can be reliably delivered.</i>
-</p>
+------------------------------------------------------------------------
+
+## 🌱 Expected Impact
+
+### For Grid Operators
+
+-   More current visibility into industrial flexibility
+-   Earlier detection of unreliable commitments
+-   Ability to model alternative response capacity
+-   Evidence-backed post-event verification
+
+### For Factories
+
+-   Better visibility into their own operational flexibility
+-   Ability to account for production constraints
+-   More transparent demand-response commitments
+-   Explanations for why flexibility estimates change
+
+### For Renewable-Heavy Grids
+
+More dependable demand flexibility can help make demand-side response
+easier to observe and coordinate as renewable generation becomes more
+variable.
+
+------------------------------------------------------------------------
+
+## 🚀 Roadmap
+
+### Phase 1 --- Prototype
+
+-   Synthetic factory simulator
+-   Multimodal factory-state estimation
+-   Flexibility forecasting
+-   Commitment Guardian
+-   OR-Tools allocation
+-   Counterfactual verification
+-   Evidence Copilot
+
+### Phase 2 --- Improved Models
+
+-   More robust visual perception
+-   Larger and more representative industrial datasets
+-   Better uncertainty estimation
+-   Improved scenario generation
+
+### Phase 3 --- Deployment Research
+
+-   Industrial system integration
+-   Privacy-preserving deployment
+-   Validation with real operational data
+-   Grid/distribution-system integration
+
+------------------------------------------------------------------------
+
+## ⚠️ Current Limitations
+
+VEYRA is currently a **prototype concept**, not a production
+grid-control system.
+
+Current limitations include:
+
+-   Simulated industrial telemetry
+-   Sample media rather than live plant feeds
+-   No direct industrial control integration
+-   Prototype-level forecasting models
+-   Real deployment would require extensive validation and safety
+    testing
+
+------------------------------------------------------------------------
+
+## 👩‍💻 Project
+
+**VEYRA --- Verified Energy Response Architecture**
+
+**Challenge:** Grid Reliability & Renewable Intermittency\
+**Hackathon:** Yuva Yodha Energy Tech Hackathon 2026\
+**Team:** Solo\
+**Developer:** Vanshika Devi
+
+------------------------------------------------------------------------
+
+::: {align="center"}
+### ⚡ Perceive → Predict → Protect → Replace → Verify → Explain
+
+**Making industrial flexibility more observable, adaptive, and
+verifiable.**
+:::
