@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+
+# Raw datasets
+data/raw/
+
+# Generated data
+data/processed/
