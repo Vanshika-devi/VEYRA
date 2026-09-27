@@ -12,3 +12,5 @@ ortools
 
 python-dotenv
 pydantic
+
+plotly
