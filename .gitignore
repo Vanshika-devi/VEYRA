@@ -9,5 +9,3 @@ __pycache__/
 # Raw datasets
 data/raw/
 
-# Generated data
-data/processed/
